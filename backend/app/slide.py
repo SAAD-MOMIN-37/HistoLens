@@ -22,6 +22,7 @@ SIZE, SCALE = 224, 1.25
 MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
 STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
 MAX_PIXELS = 40_000_000  # refuse decompression bombs
+MAX_RATIO = 8  # a thin strip grows to a huge picture when its short side is enlarged for the model
 FORMATS = ("PNG", "JPEG", "WEBP", "TIFF")  # the only decoders an upload may reach
 
 
@@ -58,7 +59,11 @@ class SlideModel:
         Image.MAX_IMAGE_PIXELS = MAX_PIXELS
         try:
             img = Image.open(io.BytesIO(data), formats=FORMATS)
+            if max(img.size) > MAX_RATIO * min(img.size):
+                raise BadImage(f"The image is too narrow. Its long side can be at most {MAX_RATIO} times its short side.")
             img.load()
+        except BadImage:
+            raise
         except (UnidentifiedImageError, OSError, ValueError, SyntaxError, Image.DecompressionBombError) as exc:
             raise BadImage("The file could not be read as an image. Send a PNG, JPEG, WebP or TIFF picture of a slide.") from exc
         return img.convert("RGB")

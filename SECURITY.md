@@ -9,7 +9,7 @@
 | Third-party scripts | Blocked by Content-Security-Policy: `script-src 'self' 'wasm-unsafe-eval'`, no analytics |
 | Data sent elsewhere | `connect-src 'self' blob: data:` stops calls to other origins |
 | Clickjacking | `frame-ancestors 'none'` |
-| Decompression bombs (API) | Uploads capped at 25 MB and 40 megapixels |
+| Decompression bombs (API) | Uploads capped at 25 MB and 40 megapixels, and thin strips refused |
 | Malformed input (API) | Pydantic validation; unknown fields rejected; errors never include stack traces |
 | Harmful answers to photos | Refusal layers in [docs/SAFETY.md](docs/SAFETY.md) |
 

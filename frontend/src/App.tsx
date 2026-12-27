@@ -22,7 +22,7 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPop)
   }, [])
   useEffect(() => {
-    document.title = route === '/' ? 'HistoLens: breast biopsy image analysis' : 'HistoLens: classify from nucleus measurements'
+    document.title = route === '/' ? 'HistoLens: breast biopsy image analysis' : 'Classify a breast biopsy from 30 nucleus measurements | HistoLens'
   }, [route])
 
   // Header gains a rule once the page scrolls; the section in view is marked in the nav.

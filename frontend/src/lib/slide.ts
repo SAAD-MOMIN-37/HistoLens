@@ -15,6 +15,7 @@ export const TYPES = [
 ] as const
 
 let SIZE = 224 // replaced by the model's own input size from /model/preprocess.json
+const MAX_RATIO = 8 // the backend has the same limit
 const SCALE = 1.25 // the image is resized so its short side is SIZE * SCALE before cropping, as in training
 const MEAN = [0.485, 0.456, 0.406]
 const STD = [0.229, 0.224, 0.225]
@@ -109,6 +110,10 @@ export async function loadImage(src: Blob | string): Promise<HTMLImageElement> {
     await img.decode()
   } catch {
     throw new Error('This file could not be read as an image. Use a PNG, JPEG or WebP picture of a slide.')
+  }
+  // A thin strip would grow to a huge picture when its short side is enlarged for the model.
+  if (Math.max(img.naturalWidth, img.naturalHeight) > MAX_RATIO * Math.min(img.naturalWidth, img.naturalHeight)) {
+    throw new Error(`This image is too narrow. Its long side can be at most ${MAX_RATIO} times its short side.`)
   }
   return img
 }

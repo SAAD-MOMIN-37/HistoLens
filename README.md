@@ -34,11 +34,11 @@ network runs inside your browser, so the image never leaves your device: there i
 
 <p align="center">
   <a href="https://saad-cancer-prediction.pages.dev/film/HistoLens-launch.mp4">
-    <img src="docs/images/film.gif" alt="HistoLens film, first 11 seconds: a biopsy slide under the eyepiece, the heat map showing where the model looks, five views of the same tissue each voting malignant, and the verdict: malignant, 90% sure, most likely ductal carcinoma" width="100%">
+    <img src="docs/images/film.webp" alt="HistoLens film, first 11 seconds: a biopsy slide under the eyepiece, the heat map showing where the model looks, five views of the same tissue each voting malignant, and the verdict: malignant, 90% sure, most likely ductal carcinoma" width="100%">
   </a>
   <br>
   <sub><a href="https://saad-cancer-prediction.pages.dev/film/HistoLens-launch.mp4"><b>Play the full film with sound</b></a>
-  (23 s, 1080p, 60 fps) · <a href="docs/media/HistoLens-launch.mp4">download from this repo</a></sub>
+  (23 s, 1080p, 60 fps) · <a href="frontend/public/film/HistoLens-launch.mp4">download from this repo</a></sub>
 </p>
 
 Every number in the film is real. The heat map, the five region votes and the verdict are what the live model returns
@@ -364,8 +364,7 @@ HistoLens/
 │   └── tests/               pytest suite
 ├── training/                train, export, guard and evaluation scripts
 └── docs/                    architecture, model card, safety, design, API, development
-    ├── images/              README screenshots and the film preview
-    └── media/               the launch film (MP4)
+    └── images/              README screenshots and the film preview
 ```
 
 ## Documentation

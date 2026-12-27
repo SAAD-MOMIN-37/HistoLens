@@ -27,7 +27,7 @@ Multipart form upload.
 
 | Field | Where | Type | Notes |
 |---|---|---|---|
-| `image` | form | file | PNG, JPEG, WebP or TIFF. At most 25 MB and 40 megapixels |
+| `image` | form | file | PNG, JPEG, WebP or TIFF. At most 25 MB and 40 megapixels, and no more than 8 times as long as it is wide |
 | `heatmap` | query | bool | Default `false`. When `true`, adds `heatmap_png`, a base64 greyscale PNG of where the model looked |
 
 ```bash
@@ -79,7 +79,7 @@ curl -F "image=@frontend/public/samples/ductal_carcinoma-40x.jpg" http://localho
 | Status | When |
 |---|---|
 | 413 | File over 25 MB |
-| 422 | Not an image, or too many pixels |
+| 422 | Not an image, too many pixels, or too narrow |
 | 503 | Slide model files not installed |
 
 ## POST /api/cancer/predict

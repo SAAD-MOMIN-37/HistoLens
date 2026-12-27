@@ -41,3 +41,16 @@ def test_rejects_negative_missing_and_unknown(client):
 def test_model_info(client):
     info = client.get("/api/cancer/model").json()
     assert len(info["features"]) == 30 and info["features"][0] == "radius_mean"
+
+
+def test_non_finite_values_are_refused_cleanly(client):
+    """Infinity or NaN in any field is a clean 422, not a crashed error handler."""
+    import json
+    from app.features import FEATURES
+    for bad in ("Infinity", "NaN", "-Infinity"):
+        body = {name: "0.5" for name in FEATURES}
+        body[FEATURES[0]] = bad
+        raw = "{" + ", ".join(f'"{k}": {v}' for k, v in body.items()) + "}"
+        r = client.post("/api/cancer/predict", content=raw, headers={"content-type": "application/json"})
+        assert r.status_code == 422, (bad, r.status_code, r.text[:80])
+        assert "detail" in r.json()

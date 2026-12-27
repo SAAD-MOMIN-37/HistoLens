@@ -3,12 +3,40 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Upload an H&amp;E breast biopsy image and see whether a neural network reads it as benign or malignant, and where it looked. Runs in your browser." />
+    <meta name="description" content="See whether a neural network reads an H&amp;E breast biopsy image as benign or malignant, and where it looked. Runs in your browser. For learning only." />
+    <link rel="canonical" href="https://saad-cancer-prediction.pages.dev/" />
+    <meta property="og:site_name" content="HistoLens" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="HistoLens: breast biopsy image analysis" />
+    <meta property="og:description" content="See whether a neural network reads an H&amp;E breast biopsy image as benign or malignant, and where it looked. Runs in your browser. For learning only." />
+    <meta property="og:url" content="https://saad-cancer-prediction.pages.dev/" />
+    <meta property="og:image" content="https://saad-cancer-prediction.pages.dev/share.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#4F3D91" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>HistoLens: breast biopsy image analysis</title>
+    <script type="application/ld+json">
+      {"@context":"https://schema.org","@type":"WebApplication","name":"HistoLens","url":"https://saad-cancer-prediction.pages.dev/","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript and WebAssembly","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"author":{"@type":"Person","name":"Saad Momin","url":"https://github.com/SAAD-MOMIN-37"}}
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Shown until the app starts, and to readers without JavaScript. -->
+      <div class="page">
+        <header class="top"><div class="top-in"><a class="mark" href="/"><img src="/favicon.svg" alt="" width="28" height="28" /><span>HistoLens</span></a></div></header>
+        <main>
+          <h1>Drop in a biopsy slide. See where the model looks.</h1>
+          <noscript>
+            <p>HistoLens is a neural network trained on 7,909 microscope images of breast tissue from 82 patients. It reads a lab image, says whether it looks benign or malignant, names the most likely of eight tumour types, and shades the areas that drove its answer. The image never leaves your device.</p>
+            <p>On 1,863 images from 17 patients it had never seen, it told benign from malignant about 95 times in 100. Naming the exact tumour type is much harder: right about 46 times in 100.</p>
+            <p>The tool needs JavaScript. Without it, you can read <a href="https://github.com/SAAD-MOMIN-37/HistoLens">how it works on GitHub</a>.</p>
+            <p>This is a learning project, not a medical device, and it cannot diagnose anyone. If you notice a lump or any change, see a doctor.</p>
+          </noscript>
+        </main>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
