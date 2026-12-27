@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://saad-cancer-prediction.pages.dev/sitemap.xml

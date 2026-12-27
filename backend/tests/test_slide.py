@@ -43,6 +43,15 @@ def test_rejects_non_images(client):
     assert r.status_code == 422 and "could not be read" in r.json()["detail"]
 
 
+def test_thin_strips_are_refused(client):
+    """Enlarging a 1 pixel wide strip for the model would need gigabytes of memory."""
+    for size in ((1, 20_000), (20_000, 1)):
+        buf = io.BytesIO()
+        Image.new("RGB", size).save(buf, "PNG")
+        r = post(client, buf.getvalue(), "strip.png")
+        assert r.status_code == 422 and "too narrow" in r.json()["detail"]
+
+
 def test_damaged_and_unsupported_images_are_refused_cleanly(client):
     """A broken file or a format we do not list is a 422, never a server error."""
     for fmt in ("PPM", "GIF", "BMP"):

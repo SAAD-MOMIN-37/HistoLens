@@ -1,0 +1,10 @@
+# HistoLens
+
+> A learning project that reads H&E stained breast biopsy images in the browser: benign or malignant, the most likely of eight tumour types, and a heat map of where the model looked. It is not a medical device and cannot diagnose anyone.
+
+The image never leaves the device. On 1,863 images from 17 patients the model had never seen, it told benign from malignant 94.9% of the time and named the exact type 46% of the time.
+
+- [Slide reader](https://saad-cancer-prediction.pages.dev/)
+- [Measurements tool](https://saad-cancer-prediction.pages.dev/measurements): three models vote on the 30 nucleus measurements of a fine-needle biopsy
+- [Model card](https://github.com/SAAD-MOMIN-37/HistoLens/blob/main/docs/MODEL.md)
+- [Safety](https://github.com/SAAD-MOMIN-37/HistoLens/blob/main/docs/SAFETY.md)

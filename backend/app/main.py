@@ -5,7 +5,9 @@ from __future__ import annotations
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
@@ -30,6 +32,16 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Breast Cancer Prediction API", version="4.0.0", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=settings.allowed_origins, allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
+
+
+@app.exception_handler(RequestValidationError)
+async def on_invalid_request(_: Request, exc: RequestValidationError) -> JSONResponse:
+    # The default handler echoes the offending input, which crashes when a value is inf or nan.
+    # Return only where and why, never the raw value.
+    errors = [{"loc": e.get("loc"), "msg": e.get("msg"), "type": e.get("type")} for e in exc.errors()]
+    return JSONResponse(status_code=422, content={"detail": errors})
+
+
 app.include_router(router)
 app.include_router(slide_router)
 
