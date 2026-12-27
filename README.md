@@ -1,10 +1,10 @@
 <div align="center">
 
-<a href="https://saad-cancer-prediction.pages.dev"><img src="docs/images/banner.svg" alt="HistoLens: drop in a biopsy slide, see where the model looks" width="100%"></a>
+<a href="https://histolens.pages.dev"><img src="docs/images/banner.svg" alt="HistoLens: drop in a biopsy slide, see where the model looks" width="100%"></a>
 
 <p>
-  <a href="https://saad-cancer-prediction.pages.dev"><b>Open the live app</b></a> ·
-  <a href="https://saad-cancer-prediction.pages.dev/film/HistoLens-launch.mp4">Watch the film</a> ·
+  <a href="https://histolens.pages.dev"><b>Open the live app</b></a> ·
+  <a href="https://histolens.pages.dev/film/HistoLens-launch.mp4">Watch the film</a> ·
   <a href="docs/ARCHITECTURE.md">Architecture</a> ·
   <a href="docs/MODEL.md">Model card</a> ·
   <a href="docs/SAFETY.md">Safety</a> ·
@@ -33,11 +33,11 @@ network runs inside your browser, so the image never leaves your device: there i
 ## The 23-second film
 
 <p align="center">
-  <a href="https://saad-cancer-prediction.pages.dev/film/HistoLens-launch.mp4">
+  <a href="https://histolens.pages.dev/film/HistoLens-launch.mp4">
     <img src="docs/images/film.webp" alt="HistoLens film, first 11 seconds: a biopsy slide under the eyepiece, the heat map showing where the model looks, five views of the same tissue each voting malignant, and the verdict: malignant, 90% sure, most likely ductal carcinoma" width="100%">
   </a>
   <br>
-  <sub><a href="https://saad-cancer-prediction.pages.dev/film/HistoLens-launch.mp4"><b>Play the full film with sound</b></a>
+  <sub><a href="https://histolens.pages.dev/film/HistoLens-launch.mp4"><b>Play the full film with sound</b></a>
   (23 s, 1080p, 60 fps) · <a href="frontend/public/film/HistoLens-launch.mp4">download from this repo</a></sub>
 </p>
 
@@ -102,7 +102,7 @@ opens a full reading in one click.
 </tr>
 </table>
 
-There is also a second tool at [`/measurements`](https://saad-cancer-prediction.pages.dev/measurements): enter the
+There is also a second tool at [`/measurements`](https://histolens.pages.dev/measurements): enter the
 30 nucleus measurements from a fine-needle aspirate report and a logistic regression, SVM and XGBoost ensemble
 classifies them, also entirely in the browser.
 

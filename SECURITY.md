@@ -20,5 +20,5 @@ Please do not open a public issue for a security problem. Contact the maintainer
 
 ## Scope
 
-In scope: this repository and https://saad-cancer-prediction.pages.dev.
+In scope: this repository and https://histolens.pages.dev.
 Out of scope: medical accuracy claims. HistoLens is not a medical device; see the [model card](docs/MODEL.md).
