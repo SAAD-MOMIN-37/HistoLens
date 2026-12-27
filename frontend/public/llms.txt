@@ -4,7 +4,7 @@
 
 The image never leaves the device. On 1,863 images from 17 patients the model had never seen, it told benign from malignant 94.9% of the time and named the exact type 46% of the time.
 
-- [Slide reader](https://saad-cancer-prediction.pages.dev/)
-- [Measurements tool](https://saad-cancer-prediction.pages.dev/measurements): three models vote on the 30 nucleus measurements of a fine-needle biopsy
+- [Slide reader](https://histolens.pages.dev/)
+- [Measurements tool](https://histolens.pages.dev/measurements): three models vote on the 30 nucleus measurements of a fine-needle biopsy
 - [Model card](https://github.com/SAAD-MOMIN-37/HistoLens/blob/main/docs/MODEL.md)
 - [Safety](https://github.com/SAAD-MOMIN-37/HistoLens/blob/main/docs/SAFETY.md)

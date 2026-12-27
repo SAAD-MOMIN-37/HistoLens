@@ -86,8 +86,8 @@ The site is a static build on Cloudflare Pages.
 ```bash
 cd frontend
 npm run build
-npx wrangler pages deploy dist --project-name saad-cancer-prediction --branch preview   # preview URL
-npx wrangler pages deploy dist --project-name saad-cancer-prediction --branch main      # production
+npx wrangler pages deploy dist --project-name histolens --branch preview   # preview URL
+npx wrangler pages deploy dist --project-name histolens --branch main      # production
 ```
 
 `wrangler login` opens the browser once to sign in. No secrets are needed: the site has no keys.
