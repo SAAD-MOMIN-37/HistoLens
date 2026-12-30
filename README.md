@@ -158,7 +158,7 @@ detector caught it, and the page gives advice instead of a verdict.
 </tr>
 <tr>
 <td valign="top"><img src="docs/images/zoom.png" alt="Table of results at 40, 100, 200 and 400 times zoom"><br><b>At each zoom level</b>: it does about as well at 40× to 200× and a little worse at 400×.</td>
-<td valign="top"><img src="docs/images/method.png" alt="How it works: three steps, learned from 7,909 lab images, reads your image in five pieces, shows what it looked at"><br><b>How it works</b>: the method in three plain steps.</td>
+<td valign="top"><img src="docs/images/method.png" alt="How it works: three steps, learned from 52 people, reads your image in five pieces, shows what it looked at, each with a picture of the real thing"><br><b>How it works</b>: the method in three plain steps.</td>
 </tr>
 </table>
 

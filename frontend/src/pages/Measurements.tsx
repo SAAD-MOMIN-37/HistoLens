@@ -79,10 +79,10 @@ export default function MeasurementsPage() {
 
       <p className="caution">A learning project, not a medical device. It cannot diagnose anyone.</p>
 
-      <main className="work">
+      <div className="work">
         <Measurements values={values} onChange={change} />
         <Evidence values={values} result={result} />
-      </main>
+      </div>
 
       <section className="method" id="m-method">
         <h2>Method</h2>
