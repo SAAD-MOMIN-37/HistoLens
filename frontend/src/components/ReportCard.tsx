@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { TYPES } from '../lib/slide'
+import { useSeen } from './Steps'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
@@ -16,9 +17,23 @@ interface Report { split_counts: Record<string, { images: number; patients: numb
 
 interface Patient { id: string; type: number; images: number; prob_malignant: number; predicted_type: number; binary_correct: boolean }
 
+function useNarrow() {
+  const [q] = useState(() => matchMedia('(max-width: 620px)'))
+  const [on, setOn] = useState(q.matches)
+  useEffect(() => {
+    const f = () => setOn(q.matches)
+    q.addEventListener('change', f)
+    return () => q.removeEventListener('change', f)
+  }, [q])
+  return on
+}
+
 /** One dot per held-out patient, placed by how malignant the model found their slides on average. */
 function PatientStrip({ patients }: { patients: Patient[] }) {
-  const W = 1000, PAD = 28, R = 10, BASE = 74
+  // On a phone the drawing is laid out narrower, so its dots and words keep their size.
+  const narrow = useNarrow()
+  const [picked, setPicked] = useState<Patient | null>(null) // tooltips do not open on touch, so a tap shows the same facts below
+  const W = narrow ? 330 : 1000, PAD = narrow ? 10 : 28, R = narrow ? 8 : 10, BASE = 74
   const x = (v: number) => PAD + v * (W - 2 * PAD)
   // Stack dots upward where they would overlap, nearest the axis first.
   const placed: { pt: Patient; cx: number; cy: number }[] = []
@@ -31,14 +46,14 @@ function PatientStrip({ patients }: { patients: Patient[] }) {
   const top = Math.min(...placed.map(d => d.cy)) - R - 6
   return (
     <figure className="strip">
-      <svg viewBox={`0 ${top} ${W} ${BASE + 44 - top}`} role="img"
+      <svg viewBox={`0 ${top} ${W} ${BASE + 44 - top}`} role="group"
         aria-label={`${patients.filter(d => d.binary_correct).length} of ${patients.length} test patients fall on the correct side of the 50% line.`}>
         <line x1={x(0)} x2={x(1)} y1={BASE + R + 6} y2={BASE + R + 6} className="axis" />
         <line x1={x(0.5)} x2={x(0.5)} y1={top + 4} y2={BASE + R + 12} className="cut" />
-        {placed.map(({ pt, cx, cy }) => (
+        {placed.map(({ pt, cx, cy }, i) => (
           <Tooltip key={pt.id}>
             <TooltipTrigger asChild>
-              <circle cx={cx} cy={cy} r={R} className={pt.type >= 4 ? 'm' : 'b'} tabIndex={0}
+              <circle role={narrow ? 'button' : 'img'} cx={cx} cy={cy} r={R} onClick={() => setPicked(pt)} className={`${pt.type >= 4 ? 'm' : 'b'}${narrow && picked === pt ? ' picked' : ''}`} tabIndex={0} style={{ ['--i' as string]: i }}
                 aria-label={`${TYPES[pt.type].name}, ${pt.images} images, model said ${Math.round(pt.prob_malignant * 100)}% likely cancer`} />
             </TooltipTrigger>
             <TooltipContent side="top" className="hl-tip">
@@ -49,25 +64,27 @@ function PatientStrip({ patients }: { patients: Patient[] }) {
             </TooltipContent>
           </Tooltip>
         ))}
-        <text x={x(0)} y={BASE + 36} className="lab">Judged not cancer</text>
+        <text x={x(0)} y={BASE + 36} className="lab">{narrow ? 'Not cancer' : 'Judged not cancer'}</text>
         <text x={x(0.5)} y={BASE + 36} className="lab mid">Cut-off</text>
-        <text x={x(1)} y={BASE + 36} className="lab end">Judged cancer</text>
+        <text x={x(1)} y={BASE + 36} className="lab end">{narrow ? 'Cancer' : 'Judged cancer'}</text>
       </svg>
       <figcaption>
         <span><span className="key b" /> Really had no cancer</span>
         <span><span className="key m" /> Really had cancer</span>
-        <span>Point at a dot for details.</span>
+        <span>{narrow ? 'Tap' : 'Point at'} a dot for details.</span>
       </figcaption>
+      {narrow && <p className="picked-note" aria-live="polite">{picked && <><strong>{TYPES[picked.type].name}</strong>, {picked.images} images. The model said {Math.round(picked.prob_malignant * 100)}% likely cancer, which is {picked.binary_correct ? 'right' : 'wrong'}.</>}</p>}
     </figure>
   )
 }
 
 /** 100 dots, `hit` of them filled: the plainest way to show a rate. */
 function OutOf100({ hit, tone, label }: { hit: number; tone: 'b' | 'm'; label: string }) {
+  const [ref, seen] = useSeen<SVGSVGElement>()
   return (
-    <svg className={`grid100 ${tone}`} viewBox="0 0 100 100" role="img" aria-label={label}>
+    <svg ref={ref} className={`grid100 ${tone}${seen ? ' seen' : ''}`} viewBox="0 0 100 100" role="img" aria-label={label}>
       {Array.from({ length: 100 }, (_, i) => (
-        <circle key={i} cx={5 + (i % 10) * 10} cy={5 + Math.floor(i / 10) * 10} r={3.6} className={i < hit ? 'on' : undefined} />
+        <circle key={i} cx={5 + (i % 10) * 10} cy={5 + Math.floor(i / 10) * 10} r={3.6} className={i < hit ? 'on' : undefined} style={{ ['--i' as string]: i }} />
       ))}
     </svg>
   )

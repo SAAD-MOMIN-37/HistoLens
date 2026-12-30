@@ -34,7 +34,7 @@ export default function SlideView({ src, result, name }: { src: string; result: 
     <div className={`view${result ? '' : ' scanning'}`}>
       <figure className="view-img">
         <div className="frame" style={result ? { aspectRatio: `${result.width} / ${result.height}` } : undefined}>
-          <img src={src} alt={`Slide being analysed: ${name}`} />
+          <img src={src} alt={`Slide being analysed: ${name}`} className="view-slide" />
           <canvas ref={heatRef} className="heat" style={{ opacity: showHeat && ok ? opacity : 0 }} aria-hidden="true" />
           {box && result && (
             <span className="region-box" aria-hidden="true" style={{

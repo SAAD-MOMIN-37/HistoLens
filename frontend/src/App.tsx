@@ -1,10 +1,19 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Analyser from './components/Analyser'
 import ReportCard from './components/ReportCard'
+import Steps from './components/Steps'
+import { morph } from './lib/motion'
+import { Privacy, Terms } from './pages/Legal'
 import MeasurementsPage from './pages/Measurements'
 
 const REPO = 'https://github.com/SAAD-MOMIN-37/HistoLens'
-type Route = '/' | '/measurements'
+const TITLES = {
+  '/': 'HistoLens: breast biopsy image analysis',
+  '/measurements': 'Classify a breast biopsy from 30 nucleus measurements | HistoLens',
+  '/privacy': 'Privacy | HistoLens',
+  '/terms': 'Terms of use | HistoLens',
+}
+type Route = keyof typeof TITLES
 const SECTIONS = [
   { id: 'analyse', label: 'Analyse' },
   { id: 'accuracy', label: 'Accuracy' },
@@ -12,7 +21,10 @@ const SECTIONS = [
 ] as const
 const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth') as ScrollBehavior
 
-const current = (): Route => (location.pathname.replace(/\/+$/, '') === '/measurements' ? '/measurements' : '/')
+const current = (): Route => {
+  const p = location.pathname.replace(/\/+$/, '')
+  return p in TITLES ? p as Route : '/'
+}
 
 export default function App() {
   const [route, setRoute] = useState<Route>(current)
@@ -22,7 +34,7 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPop)
   }, [])
   useEffect(() => {
-    document.title = route === '/' ? 'HistoLens: breast biopsy image analysis' : 'Classify a breast biopsy from 30 nucleus measurements | HistoLens'
+    document.title = TITLES[route]
   }, [route])
 
   // Header gains a rule once the page scrolls; the section in view is marked in the nav.
@@ -48,6 +60,21 @@ export default function App() {
     return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll) }
   }, [route])
 
+  // One underline slides to the link that is current.
+  const nav = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    const place = () => {
+      const el = nav.current, on = el?.querySelector<HTMLElement>('a.on')
+      if (!el) return
+      el.style.setProperty('--w', String(on?.offsetWidth ?? 0))
+      if (on) el.style.setProperty('--x', `${on.offsetLeft}px`)
+    }
+    place()
+    document.fonts?.ready.then(place)
+    window.addEventListener('resize', place)
+    return () => window.removeEventListener('resize', place)
+  }, [route, inView])
+
   const go = (to: Route, hash?: string) => (e: React.MouseEvent) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
     e.preventDefault()
@@ -58,7 +85,8 @@ export default function App() {
       if (hash) history.replaceState(null, '', `${to}#${hash}`)
     }
     if (to !== route) {
-      history.pushState(null, '', to); setRoute(to)
+      history.pushState(null, '', to)
+      morph(() => setRoute(to), () => { if (!hash) window.scrollTo({ top: 0, behavior: 'instant' }) })
       // The target may render a moment later (the report waits for its data): wait up to 3 s for it.
       const t0 = performance.now()
       const wait = () => (!hash || document.getElementById(hash) || performance.now() - t0 > 3000 ? scroll() : setTimeout(wait, 50))
@@ -83,10 +111,12 @@ export default function App() {
     { label: 'Documentation', href: `${REPO}/tree/main/docs` },
     { label: 'BreakHis dataset', href: 'https://web.inf.ufpr.br/vri/databases/breast-cancer-histopathological-database-breakhis/' },
     { label: 'Built by Saad Momin', href: 'https://github.com/SAAD-MOMIN-37' },
+    { label: 'Privacy', to: '/privacy' },
+    { label: 'Terms of use', to: '/terms' },
   ]
   const FootLink = ({ label, to, hash, href }: L) => {
     if (href) return <a href={href} target="_blank" rel="noreferrer">{label}<span className="ext" aria-hidden="true"> ↗</span><span className="sr"> (opens in a new tab)</span></a>
-    const here = to === route && (to === '/measurements' || hash === inView)
+    const here = to === route && (to !== '/' || hash === inView)
     return <a href={hash ? `${to}#${hash}` : to} onClick={go(to!, hash)} className={here ? 'on' : undefined} aria-current={here ? 'location' : undefined}>{label}</a>
   }
 
@@ -99,7 +129,7 @@ export default function App() {
             <img src="/favicon.svg" alt="" width="28" height="28" />
             <span>HistoLens</span>
           </a>
-          <nav aria-label="Site" className="top-nav">
+          <nav aria-label="Site" className="top-nav" ref={nav}>
             {SECTIONS.map(sec => (
               <a key={sec.id} href={`/#${sec.id}`} onClick={go('/', sec.id)}
                 className={route === '/' && inView === sec.id ? 'on' : undefined}
@@ -123,29 +153,7 @@ export default function App() {
             <section className="method" id="method" aria-labelledby="method-h">
               <h2 id="method-h">How it works</h2>
               <p className="method-lede">Three steps, all of them inside your browser.</p>
-              <ol className="steps">
-                <li>
-                  <h3>It learned from 7,909 lab images</h3>
-                  <p>
-                    The model is a neural network: a program that learns from examples. It studied microscope images of breast tissue
-                    from 82 people, each labelled with one of eight tumour types, four that are not cancer and four that are.
-                  </p>
-                </li>
-                <li>
-                  <h3>It reads your image in five pieces</h3>
-                  <p>
-                    Your image is shrunk and five overlapping squares are cut from it: the middle and the four corners. The model reads
-                    each square on its own and the five answers are averaged into one.
-                  </p>
-                </li>
-                <li>
-                  <h3>It shows what it looked at</h3>
-                  <p>
-                    The shading marks the parts of the image that pushed the model towards its answer. Brighter means more influence.
-                    This is the model's own evidence, not a doctor's marking.
-                  </p>
-                </li>
-              </ol>
+              <Steps />
               <div className="method-foot">
               <p className="method-private">
                 <strong>Your image stays on your device.</strong> The model is downloaded once and runs in your browser, so nothing you
@@ -161,9 +169,7 @@ export default function App() {
               </div>
             </section>
           </>
-        ) : (
-          <MeasurementsPage />
-        )}
+        ) : route === '/measurements' ? <MeasurementsPage /> : route === '/privacy' ? <Privacy /> : <Terms />}
       </main>
 
       <footer className="foot">

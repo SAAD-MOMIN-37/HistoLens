@@ -3,6 +3,7 @@ import { analyse, loadImage, onModelProgress, warmUp, TYPES, type Analysis, type
 import { Progress } from '@/components/ui/progress'
 import SlideView, { NotASlide } from './SlideView'
 import HeroLens from './HeroLens'
+import { morph } from '../lib/motion'
 
 export interface Sample { file: string; type: number; mag: number; patient: string }
 
@@ -37,14 +38,21 @@ export default function Analyser() {
     return off
   }, [])
 
-  const run = useCallback(async (src: Blob | string, name: string) => {
+  // `from` is the thumbnail that was pressed: it grows into the slide being read.
+  const run = useCallback(async (src: Blob | string, name: string, from?: HTMLElement | null) => {
     if (src instanceof Blob) {
       if (!src.type.startsWith('image/')) { setState({ kind: 'error', message: 'That file is not an image. Use a PNG, JPEG or WebP picture of a slide.' }); return }
       if (src.size > MAX_BYTES) { setState({ kind: 'error', message: 'That image is over 25 MB. Export a smaller copy and try again.' }); return }
     }
     const url = typeof src === 'string' ? src : URL.createObjectURL(src)
-    setState({ kind: 'working', src: url, name })
-    reveal('start')
+    if (from) {
+      from.style.viewTransitionName = 'slide'
+      morph(() => { from.style.viewTransitionName = ''; setState({ kind: 'working', src: url, name }) },
+        () => resultRef.current?.scrollIntoView({ behavior: 'instant', block: 'start' }))
+    } else {
+      setState({ kind: 'working', src: url, name })
+      reveal('start')
+    }
     try {
       const img = await loadImage(url)
       const result = await analyse(img, stats ?? { names: [], mean: [0, 0, 0, 0, 0, 0], std: [1, 1, 1, 1, 1, 1], threshold: Infinity })
@@ -83,7 +91,7 @@ export default function Analyser() {
       <div className="an-copy">
         <h1 id="an-h">Drop in a biopsy slide. See where the model looks.</h1>
         <p>
-          A neural network trained on 7,909 microscope images from 82 patients reads the tissue, names the most likely
+          A neural network trained on 4,904 microscope images from 52 patients reads the tissue, names the most likely
           of eight tumour types and shades the areas that drove its answer. It runs on your device; the image is never uploaded.
         </p>
         <p className="not-photo">
@@ -135,7 +143,7 @@ export default function Analyser() {
           <ul>
             {samples.map(s => (
               <li key={s.file}>
-                <button type="button" onClick={() => run(`/samples/${s.file}`, `${TYPES[s.type].name}, ${s.mag}×`)} disabled={busy}
+                <button type="button" onClick={e => run(`/samples/${s.file}`, `${TYPES[s.type].name}, ${s.mag}×`, e.currentTarget.querySelector('img'))} disabled={busy}
                   aria-label={`Try a ${TYPES[s.type].name.toLowerCase()} sample at ${s.mag} times`}>
                   <img src={`/samples/${s.file}`} alt="" loading="lazy" width="120" height="80" />
                   <span>{TYPES[s.type].name}<small>{s.mag}×</small></span>
